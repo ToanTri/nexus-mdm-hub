@@ -87,7 +87,19 @@ docker compose -f infrastructure/docker-compose.yml up -d
 - [x] Initialize Monorepo structure & Spring Boot scaffold (`main`, `develop`)
 - [x] Set up local infrastructure with Docker Compose (PostgreSQL 16, Kafka KRaft, Kafka UI)
 - [x] Design MDM Data Model (Golden Record + Crosswalk) & Liquibase migrations
-- [ ] Build XML/JSON Data Mapping, Validation & Quality Scoring Engine
-- [ ] Implement Kafka Consumer with Idempotency & Dead Letter Queue (DLQ)
+- [x] Build XML/JSON Data Mapping, Validation & Quality Scoring Engine
+- [x] Implement Kafka Consumer with Idempotency & Dead Letter Queue (DLQ)
 - [ ] Add Security, Correlation ID logging & Troubleshooting/RCA docs
 - [ ] Build Frontend Dashboard & CI/CD pipeline
+
+### Completed — Data Quality Engine & REST Ingestion API (Step 5)
+- Added DTOs (`AssetIngestRequest`, `AssetIngestResponse`) with Jakarta Bean Validation.
+- Implemented `DataQualityService` to score inbound records (`0–100`) and flag missing/weak fields.
+- Implemented `MdmIngestionService` with **SHA-256 payload hashing** for idempotent ingestion, Golden Record upsert, Crosswalk (`asset_source_xref`) maintenance, and audit logging (`data_quality_audit`).
+- Exposed `POST /api/v1/assets/ingest` and `GET /api/v1/assets` via `AssetIngestionController`.
+
+### Completed — Apache Kafka Integration & DLQ (Step 6)
+- Added `KafkaConfig` to auto-provision `mdm.asset.inbound` and `mdm.asset.dlq` topics.
+- Implemented `AssetKafkaProducer` using Jackson 3 (`JsonMapper`) for asynchronous event publishing (`POST /api/v1/assets/ingest/async`).
+- Implemented `AssetKafkaConsumer` to validate and process inbound events via `MdmIngestionService`; invalid/malformed payloads are persisted to `data_quality_audit` (`FAILED_DLQ`) and routed to `mdm.asset.dlq`.
+- Exposed `GET /api/v1/assets/dlq-audits` for inspecting failed DLQ records.
