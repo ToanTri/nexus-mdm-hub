@@ -86,7 +86,7 @@ docker compose -f infrastructure/docker-compose.yml up -d
 ## Project Progress
 - [x] Initialize Monorepo structure & Spring Boot scaffold (`main`, `develop`)
 - [x] Set up local infrastructure with Docker Compose (PostgreSQL 16, Kafka KRaft, Kafka UI)
-- [ ] Design MDM Data Model (Golden Record + Crosswalk) & Liquibase migrations
+- [x] Design MDM Data Model (Golden Record + Crosswalk) & Liquibase migrations
 - [ ] Build XML/JSON Data Mapping, Validation & Quality Scoring Engine
 - [ ] Implement Kafka Consumer with Idempotency & Dead Letter Queue (DLQ)
 - [ ] Add Security, Correlation ID logging & Troubleshooting/RCA docs

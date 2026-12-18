@@ -1,0 +1,176 @@
+﻿databaseChangeLog:
+  - changeSet:
+      id: 001-create-golden-asset
+      author: toantri
+      changes:
+        - createTable:
+            tableName: golden_asset
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: asset_code
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: asset_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: category
+                  type: VARCHAR(100)
+              - column:
+                  name: facility_code
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(32)
+                  defaultValue: ACTIVE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quality_score
+                  type: DECIMAL(5,2)
+                  defaultValueNumeric: 100.00
+                  constraints:
+                    nullable: false
+              - column:
+                  name: version
+                  type: INT
+                  defaultValueNumeric: 1
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - createIndex:
+            indexName: idx_golden_asset_facility_status
+            tableName: golden_asset
+            columns:
+              - column:
+                  name: facility_code
+              - column:
+                  name: status
+      rollback:
+        - dropTable:
+            tableName: golden_asset
+
+  - changeSet:
+      id: 002-create-asset-source-xref
+      author: toantri
+      changes:
+        - createTable:
+            tableName: asset_source_xref
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: golden_asset_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_xref_golden_asset
+                    references: golden_asset(id)
+              - column:
+                  name: source_system
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: source_record_id
+                  type: VARCHAR(128)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: raw_hash
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_synced_at
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: asset_source_xref
+            columnNames: source_system, source_record_id
+            constraintName: uq_source_system_record
+        - createIndex:
+            indexName: idx_xref_golden_asset_id
+            tableName: asset_source_xref
+            columns:
+              - column:
+                  name: golden_asset_id
+      rollback:
+        - dropTable:
+            tableName: asset_source_xref
+
+  - changeSet:
+      id: 003-create-data-quality-audit
+      author: toantri
+      changes:
+        - createTable:
+            tableName: data_quality_audit
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: source_system
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: source_record_id
+                  type: VARCHAR(128)
+              - column:
+                  name: status
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: error_reason
+                  type: TEXT
+              - column:
+                  name: raw_payload
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: correlation_id
+                  type: VARCHAR(64)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: data_quality_audit
