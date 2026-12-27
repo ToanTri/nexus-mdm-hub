@@ -103,3 +103,8 @@ docker compose -f infrastructure/docker-compose.yml up -d
 - Implemented `AssetKafkaProducer` using Jackson 3 (`JsonMapper`) for asynchronous event publishing (`POST /api/v1/assets/ingest/async`).
 - Implemented `AssetKafkaConsumer` to validate and process inbound events via `MdmIngestionService`; invalid/malformed payloads are persisted to `data_quality_audit` (`FAILED_DLQ`) and routed to `mdm.asset.dlq`.
 - Exposed `GET /api/v1/assets/dlq-audits` for inspecting failed DLQ records.
+
+### Completed — Production Hardening & Unit Tests (Step 7A)
+- Added `CorrelationIdFilter` (`OncePerRequestFilter`) to propagate or generate `X-Correlation-Id` across HTTP headers and SLF4J MDC logs.
+- Added `ApiErrorResponse` and `GlobalExceptionHandler` (`@RestControllerAdvice`) for standardized JSON error responses (validation, malformed JSON, invalid arguments, and unexpected errors).
+- Added JUnit 5 + Mockito unit tests (`DataQualityServiceTest`, `MdmIngestionServiceTest`) covering quality scoring rules, Golden Asset creation, audit logging, and SHA-256 idempotency.
