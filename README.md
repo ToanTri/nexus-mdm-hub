@@ -1,5 +1,7 @@
 # NexusMDM — Enterprise Master Data Management & Integration Hub
 
+![NexusMDM CI](https://github.com/ToanTri/nexus-mdm-hub/actions/workflows/ci.yml/badge.svg?branch=main)
+
 > A production-style Enterprise Data Management & Integration platform built with **Java 17**, **Spring Boot**, **Apache Kafka (DLQ)**, **Liquibase**, **PostgreSQL**, and **Docker**.
 
 ## Architecture Overview
@@ -108,3 +110,7 @@ docker compose -f infrastructure/docker-compose.yml up -d
 - Added `CorrelationIdFilter` (`OncePerRequestFilter`) to propagate or generate `X-Correlation-Id` across HTTP headers and SLF4J MDC logs.
 - Added `ApiErrorResponse` and `GlobalExceptionHandler` (`@RestControllerAdvice`) for standardized JSON error responses (validation, malformed JSON, invalid arguments, and unexpected errors).
 - Added JUnit 5 + Mockito unit tests (`DataQualityServiceTest`, `MdmIngestionServiceTest`) covering quality scoring rules, Golden Asset creation, audit logging, and SHA-256 idempotency.
+
+### Completed — CI/CD Pipeline with GitHub Actions (Step 7B)
+- Added `.github/workflows/ci.yml` triggered on pushes and pull requests to `main` and `develop`.
+- Configured JDK 17 (Temurin) with Maven caching and automated unit test execution (`DataQualityServiceTest`, `MdmIngestionServiceTest`).
